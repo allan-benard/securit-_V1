@@ -1,0 +1,12 @@
+{
+  "slug": "nom-du-challenge",
+  "title": "Nom du challenge",
+  "category": "web",
+  "difficulty": "easy",
+  "author": "pseudo",
+  "summary": "Une phrase qui donne envie.",
+  "flag": "ISEP{a_remplacer}",
+  "requires": null,
+  "hints": [{ "text": "Premier indice", "cost": 10 }],
+  "files": []
+}

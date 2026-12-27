@@ -1,0 +1,25 @@
+# Dependencies & builds
+node_modules/
+dist/
+coverage/
+*.log
+
+# Playwright results (screenshots and traces of failures)
+e2e/report/
+e2e/test-results/
+
+# Secrets: never commit them
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local tooling
+.claude/
+.vscode/
+.idea/
