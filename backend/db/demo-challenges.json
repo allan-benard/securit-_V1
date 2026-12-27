@@ -1,0 +1,619 @@
+[
+  {
+    "slug": "cookie-monster",
+    "title": "Cookie Monster",
+    "category": "web",
+    "difficulty": "easy",
+    "author": "m4rc",
+    "summary": "The admin panel trusts whatever your browser says about you.",
+    "description": "The intern built the staff portal in a weekend. Logging in as a guest works fine, but the **admin panel** stays locked.\n\nLook closely at what the server stores on your side after login. Is it really checking who you are?\n\nTarget: `http://cookie-monster.arena.local:8080`",
+    "files": [],
+    "hints": [
+      {
+        "text": "Open your browser's developer tools and look at the cookies for this site.",
+        "cost": 10
+      }
+    ],
+    "requires": null,
+    "flag": "ISEP{n3v3r_trust_th3_cl13nt}"
+  },
+  {
+    "slug": "robots-know-best",
+    "title": "Robots Know Best",
+    "category": "web",
+    "difficulty": "easy",
+    "author": "lea_b",
+    "summary": "Search engines were told not to look somewhere. You weren't.",
+    "description": "Our marketing site hides an unreleased page from search engines. Hiding something from robots is not the same as protecting it.\n\nTarget: `http://robots.arena.local:8080`",
+    "files": [],
+    "hints": [
+      {
+        "text": "Every well-behaved crawler reads the same file first: /robots.txt.",
+        "cost": 10
+      }
+    ],
+    "requires": null,
+    "flag": "ISEP{r0b0ts_txt_1s_n0t_4cc3ss_c0ntr0l}"
+  },
+  {
+    "slug": "juice-box-login",
+    "title": "Juice Box Login",
+    "category": "web",
+    "difficulty": "medium",
+    "author": "m4rc",
+    "summary": "A MongoDB login form that takes JSON a little too literally.",
+    "description": "The new smoothie shop moved its login to a JSON API backed by MongoDB. Usernames are public on the leaderboard, passwords are not.\n\nLog in as **admin** without knowing the password.\n\n```http\nPOST /api/login\nContent-Type: application/json\n\n{\"username\": \"guest\", \"password\": \"guest\"}\n```",
+    "files": [
+      {
+        "name": "server.js",
+        "size": "3.4 KB"
+      }
+    ],
+    "hints": [
+      {
+        "text": "MongoDB queries are objects. What happens if the password is not a string?",
+        "cost": 25
+      },
+      {
+        "text": "Try an operator such as $ne instead of a value.",
+        "cost": 50
+      }
+    ],
+    "requires": null,
+    "flag": "ISEP{n0sql_1nj3ct10n_ne_null}"
+  },
+  {
+    "slug": "template-trouble",
+    "title": "Template Trouble",
+    "category": "web",
+    "difficulty": "medium",
+    "author": "yanis",
+    "summary": "Greeting cards rendered with a template engine and your name in it.",
+    "description": "Type your name, get a personalised greeting card. The card renderer builds the template from your input before rendering it.\n\nThe flag is in `/flag.txt` on the server.",
+    "files": [
+      {
+        "name": "app.py",
+        "size": "1.9 KB"
+      }
+    ],
+    "hints": [
+      {
+        "text": "Start with {{7*7}} and see what the card says.",
+        "cost": 25
+      },
+      {
+        "text": "Jinja2 objects keep references to Python classes. Walk up from a string.",
+        "cost": 50
+      }
+    ],
+    "requires": "cookie-monster",
+    "flag": "ISEP{sst1_t3mpl4t3s_4r3_c0d3}"
+  },
+  {
+    "slug": "proxy-pass",
+    "title": "Proxy Pass",
+    "category": "web",
+    "difficulty": "hard",
+    "author": "saad_ej",
+    "summary": "An image preview service that fetches any URL you give it.",
+    "description": "Paste a link, get a thumbnail. The preview service runs in the same network as an internal admin API listening on port `9000`, which is not exposed to the Internet.\n\nReach the internal API and read the flag. A naive blocklist is in place.",
+    "files": [
+      {
+        "name": "preview-service.tar.gz",
+        "size": "48 KB"
+      }
+    ],
+    "hints": [
+      {
+        "text": "The blocklist checks the hostname as text, not the address it resolves to.",
+        "cost": 50
+      },
+      {
+        "text": "Decimal, octal and IPv6 notations all point to 127.0.0.1.",
+        "cost": 100
+      }
+    ],
+    "requires": "juice-box-login",
+    "flag": "ISEP{ssrf_t0_th3_1nt3rn4l_4p1}"
+  },
+  {
+    "slug": "jwt-forge",
+    "title": "JWT Forge",
+    "category": "web",
+    "difficulty": "hard",
+    "author": "saad_ej",
+    "summary": "The API signs its tokens with RS256. Mostly.",
+    "description": "The mobile API issues JWTs signed with RS256 and publishes its public key at `/.well-known/jwks.json`, as it should.\n\nBecome `admin` and call `GET /api/admin/flag`.",
+    "files": [
+      {
+        "name": "auth-middleware.js",
+        "size": "2.2 KB"
+      }
+    ],
+    "hints": [
+      {
+        "text": "Read how the middleware picks the verification algorithm.",
+        "cost": 50
+      },
+      {
+        "text": "If the server accepts HS256, what would it use as the HMAC secret?",
+        "cost": 100
+      }
+    ],
+    "requires": "template-trouble",
+    "flag": "ISEP{alg_c0nfus10n_rs256_hs256}"
+  },
+  {
+    "slug": "caesars-salad",
+    "title": "Caesar's Salad",
+    "category": "crypto",
+    "difficulty": "easy",
+    "author": "lea_b",
+    "summary": "A recipe was encrypted the Roman way.",
+    "description": "We intercepted a recipe sent between two chefs. They trust a very old cipher.\n\n```\nLVHS{wkh_furxwrqv_duh_wkh_ehvw_sduw}\n```",
+    "files": [],
+    "hints": [
+      {
+        "text": "The shift is small. The flag format tells you which letters ISEP became.",
+        "cost": 10
+      }
+    ],
+    "requires": null,
+    "flag": "ISEP{the_croutons_are_the_best_part}"
+  },
+  {
+    "slug": "xor-marks-the-spot",
+    "title": "XOR Marks the Spot",
+    "category": "crypto",
+    "difficulty": "easy",
+    "author": "yanis",
+    "summary": "One byte of key. Two hundred and fifty-six guesses.",
+    "description": "A treasure map was XORed with a single secret byte, then hex-encoded. You know the flag format.",
+    "files": [
+      {
+        "name": "map.hex",
+        "size": "88 B"
+      }
+    ],
+    "hints": [
+      {
+        "text": "XOR the first byte of the ciphertext with the letter I.",
+        "cost": 10
+      }
+    ],
+    "requires": null,
+    "flag": "ISEP{x0r_w1th_0n3_byt3}"
+  },
+  {
+    "slug": "baby-rsa",
+    "title": "Baby RSA",
+    "category": "crypto",
+    "difficulty": "medium",
+    "author": "saad_ej",
+    "summary": "A 2048-bit modulus, a tiny exponent and a short message.",
+    "description": "The key is 2048 bits, so it must be safe, right? The developer picked `e = 3` \"for speed\" and encrypted the flag without padding.\n\n```\nn = 0x9c1f...e27b\ne = 3\nc = 0x4a8b...01d3\n```",
+    "files": [
+      {
+        "name": "output.txt",
+        "size": "1.1 KB"
+      },
+      {
+        "name": "encrypt.py",
+        "size": "412 B"
+      }
+    ],
+    "hints": [
+      {
+        "text": "Without padding, m^3 may be smaller than n.",
+        "cost": 25
+      },
+      {
+        "text": "If no reduction happened, an integer cube root gives you m.",
+        "cost": 50
+      }
+    ],
+    "requires": null,
+    "flag": "ISEP{cub3_r00t_n0_p4dd1ng}"
+  },
+  {
+    "slug": "reused-nonce",
+    "title": "Reused Nonce",
+    "category": "crypto",
+    "difficulty": "medium",
+    "author": "yanis",
+    "summary": "AES-CTR is fine. Using the same nonce twice is not.",
+    "description": "Two messages were encrypted with AES-CTR, same key, same nonce. One of them is a press release we already know.\n\nRecover the second message.",
+    "files": [
+      {
+        "name": "ciphertexts.json",
+        "size": "740 B"
+      },
+      {
+        "name": "press-release.txt",
+        "size": "356 B"
+      }
+    ],
+    "hints": [
+      {
+        "text": "c1 XOR c2 = p1 XOR p2 when the keystream is reused.",
+        "cost": 25
+      },
+      {
+        "text": "You know p1: it's the press release.",
+        "cost": 50
+      }
+    ],
+    "requires": null,
+    "flag": "ISEP{n0nc3_m34ns_numb3r_us3d_0nc3}"
+  },
+  {
+    "slug": "padding-oracle-express",
+    "title": "Padding Oracle Express",
+    "category": "crypto",
+    "difficulty": "hard",
+    "author": "saad_ej",
+    "summary": "The server only tells you if the padding is wrong. That's enough.",
+    "description": "A ticketing service stores your session in an AES-CBC encrypted cookie. When decryption fails, it answers `500`; when the padding is fine but the data is not, it answers `403`.\n\nForge a ticket for the VIP lounge.\n\nTarget: `http://oracle.arena.local:5000`",
+    "files": [
+      {
+        "name": "client.py",
+        "size": "1.3 KB"
+      }
+    ],
+    "hints": [
+      {
+        "text": "The difference between 500 and 403 is your oracle.",
+        "cost": 50
+      },
+      {
+        "text": "Decrypt the last block one byte at a time, then work backwards.",
+        "cost": 100
+      }
+    ],
+    "requires": "reused-nonce",
+    "flag": "ISEP{p4dd1ng_0r4cl3_vip_4cc3ss}"
+  },
+  {
+    "slug": "lattice-lockbox",
+    "title": "Lattice Lockbox",
+    "category": "crypto",
+    "difficulty": "hard",
+    "author": "saad_ej",
+    "summary": "ECDSA signatures with nonces that aren't quite random.",
+    "description": "The firmware update server signs every release with ECDSA on P-256. Someone noticed that the top bits of each nonce are always zero.\n\nRecover the private key from the 60 signatures provided and sign `unlock`.",
+    "files": [
+      {
+        "name": "signatures.csv",
+        "size": "9.8 KB"
+      },
+      {
+        "name": "verify.py",
+        "size": "870 B"
+      }
+    ],
+    "hints": [
+      {
+        "text": "Biased nonces turn key recovery into a Hidden Number Problem.",
+        "cost": 50
+      },
+      {
+        "text": "Build the lattice and run LLL. 60 signatures is more than enough.",
+        "cost": 100
+      }
+    ],
+    "requires": "baby-rsa",
+    "flag": "ISEP{b14s3d_n0nc3s_l34k_k3ys}"
+  },
+  {
+    "slug": "metadata-matters",
+    "title": "Metadata Matters",
+    "category": "forensic",
+    "difficulty": "easy",
+    "author": "lea_b",
+    "summary": "A holiday photo says more than it shows.",
+    "description": "A suspect posted this photo with the caption \"somewhere nice\". Find out where it was taken: the flag is the town name, in the format `ISEP{town_name}`.",
+    "files": [
+      {
+        "name": "holiday.jpg",
+        "size": "2.4 MB"
+      }
+    ],
+    "hints": [
+      {
+        "text": "Photos often store the GPS position of the camera.",
+        "cost": 10
+      }
+    ],
+    "requires": null,
+    "flag": "ISEP{etretat}"
+  },
+  {
+    "slug": "hidden-in-plain-sight",
+    "title": "Hidden in Plain Sight",
+    "category": "forensic",
+    "difficulty": "easy",
+    "author": "m4rc",
+    "summary": "This PNG is heavier than it should be.",
+    "description": "The logo of our club is 3 MB. A 200×200 PNG shouldn't weigh that much. What's hiding after the image data?",
+    "files": [
+      {
+        "name": "logo.png",
+        "size": "3.1 MB"
+      }
+    ],
+    "hints": [
+      {
+        "text": "A PNG ends with an IEND chunk. Look at what comes after it.",
+        "cost": 10
+      }
+    ],
+    "requires": null,
+    "flag": "ISEP{4pp3nd3d_4ft3r_13nd}"
+  },
+  {
+    "slug": "log-hunt",
+    "title": "Log Hunt",
+    "category": "forensic",
+    "difficulty": "medium",
+    "author": "saad_ej",
+    "summary": "Thousands of failed SSH logins, and one that worked.",
+    "description": "Our server's `auth.log` shows a long dictionary attack. Somewhere in there, one login succeeded from an address that had been guessing passwords minutes earlier.\n\nThe flag is `ISEP{username_sourceIP}` of that successful login, with dots replaced by underscores.",
+    "files": [
+      {
+        "name": "auth.log",
+        "size": "1.8 MB"
+      }
+    ],
+    "hints": [
+      {
+        "text": "Filter the 'Accepted password' lines first.",
+        "cost": 25
+      },
+      {
+        "text": "Compare their source addresses with the ones that failed just before.",
+        "cost": 50
+      }
+    ],
+    "requires": null,
+    "flag": "ISEP{sora_203_0_113_42}"
+  },
+  {
+    "slug": "deleted-not-gone",
+    "title": "Deleted, Not Gone",
+    "category": "forensic",
+    "difficulty": "medium",
+    "author": "yanis",
+    "summary": "A USB stick was wiped. Badly.",
+    "description": "The suspect \"deleted everything\" from this USB stick before handing it over. Deleting a file only removes its entry from the file table.\n\nRecover the deleted spreadsheet.",
+    "files": [
+      {
+        "name": "usb.img.gz",
+        "size": "31 MB"
+      }
+    ],
+    "hints": [
+      {
+        "text": "Deleted files often keep their data blocks until they are overwritten.",
+        "cost": 25
+      },
+      {
+        "text": "File carving tools search for known file signatures.",
+        "cost": 50
+      }
+    ],
+    "requires": "hidden-in-plain-sight",
+    "flag": "ISEP{f1l3_c4rv1ng_w0rks}"
+  },
+  {
+    "slug": "memory-lane",
+    "title": "Memory Lane",
+    "category": "forensic",
+    "difficulty": "hard",
+    "author": "saad_ej",
+    "summary": "A RAM dump from a workstation that ran something it shouldn't have.",
+    "description": "Incident response grabbed the memory of a compromised Windows workstation. Identify the malicious process, then recover the command it was launched with.",
+    "files": [
+      {
+        "name": "memdump.raw.7z",
+        "size": "412 MB"
+      }
+    ],
+    "hints": [
+      {
+        "text": "List the processes and look for an unusual parent.",
+        "cost": 50
+      },
+      {
+        "text": "Command lines are kept in each process's memory.",
+        "cost": 100
+      }
+    ],
+    "requires": "log-hunt",
+    "flag": "ISEP{v0l4t1l1ty_f0und_1t}"
+  },
+  {
+    "slug": "stego-symphony",
+    "title": "Stego Symphony",
+    "category": "forensic",
+    "difficulty": "hard",
+    "author": "lea_b",
+    "summary": "A 30-second track with something you can see but not hear.",
+    "description": "The band's new single sounds normal. Their fans swear the track \"looks\" weird. Find the message.",
+    "files": [
+      {
+        "name": "single.wav",
+        "size": "5.2 MB"
+      }
+    ],
+    "hints": [
+      {
+        "text": "Some messages are meant to be seen, not heard.",
+        "cost": 50
+      },
+      {
+        "text": "Open the track in a spectrogram view.",
+        "cost": 100
+      }
+    ],
+    "requires": "metadata-matters",
+    "flag": "ISEP{s33_th3_s0und}"
+  },
+  {
+    "slug": "cleartext-credentials",
+    "title": "Cleartext Credentials",
+    "category": "network",
+    "difficulty": "easy",
+    "author": "m4rc",
+    "summary": "Someone used FTP in 2026.",
+    "description": "We captured traffic from a legacy file server. The admin logged in during the capture. The flag is the admin's password.",
+    "files": [
+      {
+        "name": "ftp.pcap",
+        "size": "220 KB"
+      }
+    ],
+    "hints": [
+      {
+        "text": "Follow the TCP stream on port 21.",
+        "cost": 10
+      }
+    ],
+    "requires": null,
+    "flag": "ISEP{ftp_1s_pl41nt3xt}"
+  },
+  {
+    "slug": "ping-pong",
+    "title": "Ping Pong",
+    "category": "network",
+    "difficulty": "easy",
+    "author": "yanis",
+    "summary": "These echo requests carry more than a timestamp.",
+    "description": "A workstation keeps pinging an unknown host. The payloads of the ICMP packets don't look like the usual padding.",
+    "files": [
+      {
+        "name": "icmp.pcapng",
+        "size": "96 KB"
+      }
+    ],
+    "hints": [
+      {
+        "text": "Extract the data field of every echo request, in order.",
+        "cost": 10
+      }
+    ],
+    "requires": null,
+    "flag": "ISEP{1cmp_p4yl04d_3xf1l}"
+  },
+  {
+    "slug": "dns-whispers",
+    "title": "DNS Whispers",
+    "category": "network",
+    "difficulty": "medium",
+    "author": "saad_ej",
+    "summary": "Very long subdomains, very regular timing.",
+    "description": "Firewall rules block everything outbound except DNS. Yet data left the network. Rebuild the exfiltrated file from the queries.",
+    "files": [
+      {
+        "name": "dns-exfil.pcap",
+        "size": "1.2 MB"
+      }
+    ],
+    "hints": [
+      {
+        "text": "The data is in the subdomain labels.",
+        "cost": 25
+      },
+      {
+        "text": "The encoding uses only lowercase letters and digits 2–7.",
+        "cost": 50
+      }
+    ],
+    "requires": null,
+    "flag": "ISEP{dns_tunn3l1ng_d3t3ct3d}"
+  },
+  {
+    "slug": "wifi-handshake",
+    "title": "Wi-Fi Handshake",
+    "category": "network",
+    "difficulty": "medium",
+    "author": "lea_b",
+    "summary": "A WPA2 handshake and a password that's a bit too human.",
+    "description": "We captured a WPA2 4-way handshake from the café next door. Their password policy is \"something easy to remember\". The flag is `ISEP{wifi_password}`.",
+    "files": [
+      {
+        "name": "handshake.cap",
+        "size": "48 KB"
+      }
+    ],
+    "hints": [
+      {
+        "text": "You need the 4 EAPOL frames and a wordlist.",
+        "cost": 25
+      },
+      {
+        "text": "The password is a common word followed by a year.",
+        "cost": 50
+      }
+    ],
+    "requires": "cleartext-credentials",
+    "flag": "ISEP{sunshine2026}"
+  },
+  {
+    "slug": "tls-downgrade",
+    "title": "TLS Downgrade",
+    "category": "network",
+    "difficulty": "hard",
+    "author": "m4rc",
+    "summary": "Encrypted traffic, and a debug file someone forgot to delete.",
+    "description": "The capture is HTTPS only. A developer left their browser's key log file on a shared drive. Decrypt the session and find what was uploaded.",
+    "files": [
+      {
+        "name": "capture.pcapng",
+        "size": "6.7 MB"
+      },
+      {
+        "name": "sslkeys.log",
+        "size": "14 KB"
+      }
+    ],
+    "hints": [
+      {
+        "text": "Wireshark can decrypt TLS with a key log file.",
+        "cost": 50
+      },
+      {
+        "text": "Look for a multipart upload in the decrypted HTTP traffic.",
+        "cost": 100
+      }
+    ],
+    "requires": "dns-whispers",
+    "flag": "ISEP{k3yl0g_d3crypt3d}"
+  },
+  {
+    "slug": "kerberos-roast",
+    "title": "Kerberos Roast",
+    "category": "network",
+    "difficulty": "hard",
+    "author": "saad_ej",
+    "summary": "A service ticket for an account with a weak password.",
+    "description": "This capture comes from an Active Directory domain. A service account requested a ticket encrypted with its own password. Extract the ticket and crack it offline.",
+    "files": [
+      {
+        "name": "ad-traffic.pcapng",
+        "size": "3.3 MB"
+      }
+    ],
+    "hints": [
+      {
+        "text": "Look for a TGS-REP with RC4 encryption.",
+        "cost": 50
+      },
+      {
+        "text": "Convert the ticket to a hashcat format and use a wordlist.",
+        "cost": 100
+      }
+    ],
+    "requires": "wifi-handshake",
+    "flag": "ISEP{k3rb3r04st1ng_w34k_svc}"
+  }
+]
