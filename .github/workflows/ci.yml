@@ -1,0 +1,148 @@
+# CI: lint, SAST, tests, audit, SBOM, end-to-end, Docker build.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+      - name: SBOM (CycloneDX)
+        run: npm sbom --sbom-format cyclonedx --omit dev > sbom-frontend.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-frontend
+          path: frontend/sbom-frontend.cdx.json
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: Lint and static security analysis (SAST)
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+      - name: SBOM (CycloneDX)
+        run: npm sbom --sbom-format cyclonedx --omit dev > sbom-backend.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-backend
+          path: backend/sbom-backend.cdx.json
+
+  api-tests:
+    runs-on: ubuntu-latest
+    needs: backend
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      mongo:
+        image: mongo:8.0
+        env:
+          MONGO_INITDB_ROOT_USERNAME: test
+          MONGO_INITDB_ROOT_PASSWORD: ci-throwaway-password
+        ports:
+          - 27018:27017
+    env:
+      MONGO_TEST_PASSWORD: ci-throwaway-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: Wait for MongoDB
+        run: for i in $(seq 1 30); do nc -z 127.0.0.1 27018 && break; sleep 2; done
+      - name: API tests
+        run: npm run test:api
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [frontend, api-tests]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate throwaway secrets and certificate
+        run: |
+          {
+            for name in SESSION_SECRET FLAG_SECRET MFA_KEY MONGO_ROOT_PASSWORD MONGO_APP_PASSWORD; do
+              echo "$name=$(openssl rand -hex 32)"
+            done
+            echo "MONGO_ROOT_USERNAME=root"
+            echo "MONGO_APP_USERNAME=ctf_app"
+            echo "MONGO_DB=ctf"
+          } > .env
+          mkdir -p certs
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -sha256 -days 1 -nodes \
+            -keyout certs/key.pem -out certs/cert.pem -subj "/CN=localhost" \
+            -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+          chmod 644 certs/*.pem
+      - name: Start the platform
+        run: docker compose up -d --build --wait
+      - name: Import the challenges
+        run: docker compose exec -T backend npm run seed
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - name: Playwright
+        working-directory: e2e
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+          npm test
+      - name: Keep the report if something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: e2e/report
+      - name: Security log of the run
+        if: always()
+        run: docker compose logs backend
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: [frontend, backend]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker images
+        run: |
+          docker build -t isep-ctf-frontend ./frontend
+          docker build -t isep-ctf-backend ./backend
