@@ -1,0 +1,96 @@
+# Whole platform: sudo docker compose up -d --build → https://localhost
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  frontend:
+    build: ./frontend
+    container_name: isep-ctf-frontend
+    ports:
+      - "80:8080"
+      - "443:8443"
+    volumes:
+      - ./certs:/etc/nginx/certs:ro
+    networks: [edge]
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 128m
+    pids_limit: 100
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  backend:
+    build: ./backend
+    container_name: isep-ctf-backend
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 4000
+      TRUST_PROXY: 1
+      ALLOWED_ORIGINS: https://localhost,https://127.0.0.1
+      SESSION_SECRET: ${SESSION_SECRET:?set it in .env}
+      FLAG_SECRET: ${FLAG_SECRET:?set it in .env}
+      MFA_KEY: ${MFA_KEY:?set it in .env}
+      MONGO_HOST: mongo
+      MONGO_DB: ${MONGO_DB:-ctf}
+      MONGO_APP_USERNAME: ${MONGO_APP_USERNAME:?set it in .env}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?set it in .env}
+      MONGO_URI: ${MONGO_URI:-}
+    expose: ["4000"]
+    networks: [edge, data]
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 512m
+    pids_limit: 100
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  mongo:
+    image: mongo:8.0
+    container_name: isep-ctf-mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?set it in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set it in .env}
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-ctf}
+      MONGO_DB: ${MONGO_DB:-ctf}
+      MONGO_APP_USERNAME: ${MONGO_APP_USERNAME:?set it in .env}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?set it in .env}
+    volumes:
+      - mongo-data:/data/db
+      - ./backend/db/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 1g
+    pids_limit: 300
+
+networks:
+  edge: {}
+  data:
+    internal: true
+
+volumes:
+  mongo-data:
