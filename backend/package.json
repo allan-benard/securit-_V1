@@ -1,0 +1,38 @@
+{
+  "name": "isep-ctf-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API Express du projet CTF",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=../.env src/server.js",
+    "dev": "node --watch --env-file-if-exists=../.env src/server.js",
+    "create-admin": "node --env-file-if-exists=../.env scripts/createAdmin.js",
+    "seed": "node --env-file-if-exists=../.env scripts/seedChallenges.js",
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:api": "node --env-file-if-exists=../.env --test --test-concurrency=1 \"tests/api/*.test.js\"",
+    "lint": "eslint ."
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "accesscontrol": "^3.1.5",
+    "argon2": "^0.45.3",
+    "connect-mongo": "^6.0.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "helmet": "^9.0.0",
+    "mongoose": "^9.13.5"
+  },
+  "allowScripts": {
+    "argon2": false
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-security": "^4.2.1",
+    "globals": "^17.15.1"
+  }
+}
