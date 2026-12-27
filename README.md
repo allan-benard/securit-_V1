@@ -9,7 +9,7 @@
 Plateforme CTF sécurisée — **Projet 3, II.3524 Software Security, ISEP 2026-2027**.
 Les équipes résolvent des challenges Web, Crypto, Forensic et Network, soumettent des flags et grimpent au classement.
 
-> **État :** l'API sécurisée (Express + MongoDB) et le HTTPS sont en place ; le front affiche encore des **données fictives** jusqu'à son branchement sur l'API.
+> **État :** plateforme complète — front React branché sur l'API sécurisée (Express + MongoDB), HTTPS, double authentification de l'admin, OWASP Top 10 2025 couvert ([docs/SECURITY.md](docs/SECURITY.md)) et 149 tests automatisés. Le back-end est ajouté étape par étape, une branche `etape-XX` par étape.
 
 ## Prérequis
 
