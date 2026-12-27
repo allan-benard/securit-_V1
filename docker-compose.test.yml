@@ -1,0 +1,19 @@
+# Throwaway MongoDB for npm run test:api (127.0.0.1:27018, data in memory).
+name: isep-ctf-test
+
+services:
+  mongo-test:
+    image: mongo:8.0
+    container_name: isep-ctf-mongo-test
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: test
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_TEST_PASSWORD:?set it in .env}
+    ports:
+      - "127.0.0.1:27018:27017"
+    tmpfs:
+      - /data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
