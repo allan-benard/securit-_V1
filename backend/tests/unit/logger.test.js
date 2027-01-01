@@ -75,3 +75,11 @@ test("logger: from(req) keeps who and from where", () => {
   const req = { ip: "9.9.9.9", method: "POST", originalUrl: "/api/x", user: { username: "alice" } };
   assert.deepEqual(log.from(req), { ip: "9.9.9.9", method: "POST", path: "/api/x", user: "alice" });
 });
+
+test("logger: details can't overwrite event or level", (t) => {
+  const logs = captureLogs(t);
+  log.warn("auth.login.failure", { event: "fake", level: "info" });
+  const [entry] = logs.events();
+  assert.equal(entry.event, "auth.login.failure");
+  assert.equal(entry.level, "warn");
+});
