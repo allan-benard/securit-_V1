@@ -17,7 +17,7 @@ function clean(details) {
 }
 
 function log(level, event, details = {}) {
-  const line = JSON.stringify({ time: new Date().toISOString(), level, event, ...clean(details) });
+  const line = JSON.stringify({ ...clean(details), time: new Date().toISOString(), level, event });
   if (level === "error" || level === "alert") console.error(line);
   else console.log(line);
   if (LOG_FILE) fs.appendFile(LOG_FILE, line + "\n", () => {});
