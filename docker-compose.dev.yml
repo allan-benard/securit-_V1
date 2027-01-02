@@ -1,0 +1,5 @@
+# Development: MongoDB on 127.0.0.1:27017 for npm run dev.
+services:
+  mongo:
+    ports:
+      - "127.0.0.1:27017:27017"
